@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Handbloom</title>
+<meta name="description" content="Translate sign language into text and speech in any language, live or from a recorded clip.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="valley" aria-hidden="true"></canvas>
+
+<div class="ui" id="ui">
+  <header>
+    <a class="logo" href="#" aria-label="Handbloom" onclick="return false">
+      <svg class="mark" viewBox="0 0 48 56" aria-hidden="true">
+        <defs>
+          <linearGradient id="hbG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff6fa8"/><stop offset="1" stop-color="#ffb36b"/></linearGradient>
+          <radialGradient id="hbP" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#fff8e8"/><stop offset="1" stop-color="#ffb36b"/></radialGradient>
+        </defs>
+        <path d="M24 37 C24.5 45 23 50 24 55" fill="none" stroke="#7fe6d4" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M24 47 C19 46.5 16.5 43.5 16.5 40 C21 40 23.6 42.6 24 47Z" fill="#7fe6d4" opacity=".85"/>
+        <path d="M24 50.5 C28 50 30.5 47.8 30.8 45 C27 45 24.6 46.8 24 50.5Z" fill="#7fe6d4" opacity=".6"/>
+        <g transform="rotate(15 24 30)">
+          <g transform="rotate(-66 24 30)"><ellipse class="petal" style="animation-delay:.1s" cx="24" cy="17.5" rx="3.7" ry="7.5" fill="url(#hbG)" stroke="#f5efe2" stroke-width="1" stroke-opacity=".85"/></g>
+          <g transform="rotate(-30 24 30)"><ellipse class="petal" style="animation-delay:.25s" cx="24" cy="14.5" rx="3.7" ry="10.5" fill="url(#hbG)" stroke="#f5efe2" stroke-width="1" stroke-opacity=".85"/></g>
+          <g transform="rotate(-8 24 30)"><ellipse class="petal" style="animation-delay:.4s" cx="24" cy="12.5" rx="3.7" ry="12.5" fill="url(#hbG)" stroke="#f5efe2" stroke-width="1" stroke-opacity=".85"/></g>
+          <g transform="rotate(14 24 30)"><ellipse class="petal" style="animation-delay:.55s" cx="24" cy="13.5" rx="3.7" ry="11.5" fill="url(#hbG)" stroke="#f5efe2" stroke-width="1" stroke-opacity=".85"/></g>
+          <g transform="rotate(36 24 30)"><ellipse class="petal" style="animation-delay:.7s" cx="24" cy="16" rx="3.5" ry="9" fill="url(#hbG)" stroke="#f5efe2" stroke-width="1" stroke-opacity=".85"/></g>
+        </g>
+        <circle cx="24" cy="30" r="5.6" fill="url(#hbP)" stroke="#f5efe2" stroke-width="1"/>
+        <circle class="pollen" cx="13" cy="5" r="1.1" fill="#7fe6d4"/>
+        <circle class="pollen" style="animation-delay:-1.5s" cx="35" cy="3.5" r="1" fill="#7fe6d4"/>
+        <circle class="pollen" style="animation-delay:-2.5s" cx="44" cy="9" r=".8" fill="#ffecc8"/>
+      </svg>
+      <span class="word">Hand<b>bloom</b></span>
+    </a>
+    <nav aria-label="Main">
+      <button class="nl" id="navTranslate" type="button">Translate</button>
+      <button class="nl" id="navLang" type="button">Languages</button>
+      <button class="nl" id="navAbout" type="button">Accuracy</button>
+      <button class="pill" id="navStart" type="button">Start signing</button>
+    </nav>
+  </header>
+  <section class="hero">
+    <h1>Hands, into words.</h1>
+    <p class="cap">Show a sign.<br>Read it in any language.</p>
+    <button class="go" id="go" type="button" aria-label="Open the sign language translator"><svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
+  </section>
+  <div class="corner"><span>Scroll to wander</span><i></i>
+    <button class="sound" id="sound" type="button" aria-pressed="false" aria-label="Ambient sound"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5Z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="m16 10 4 4m0-4-4 4"/></svg></button>
+  </div>
+</div>
+
+<div class="sheet" id="sheet" aria-hidden="true">
+  <section class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="pt" tabindex="-1">
+    <div class="phead">
+      <h2 id="pt">Translate a signing clip</h2>
+      <button class="xbtn" id="close" type="button" aria-label="Close translator"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    </div>
+    <div class="cols">
+      <div class="left">
+        <div class="eyebrow">Clip</div>
+        <div class="stage" id="stage">
+          <video id="vid" playsinline controls hidden></video>
+          <div class="empty" id="empty">
+            <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="5"/><ellipse cx="32" cy="17" rx="5" ry="9"/><ellipse cx="32" cy="47" rx="5" ry="9"/><ellipse cx="17" cy="32" rx="9" ry="5"/><ellipse cx="47" cy="32" rx="9" ry="5"/></svg>
+            <p>Record 2 to 10 seconds of signing, or choose a video or a few photos.</p>
+          </div>
+          <div class="subtitle" id="sub" dir="auto" hidden></div>
+        </div>
+        <div class="row">
+          <input class="vh" id="inRec" type="file" accept="video/*" capture="user"><label class="btn solid" for="inRec">Record clip</label>
+          <input class="vh" id="inVid" type="file" accept="video/*"><label class="btn" for="inVid">Choose video</label>
+          <input class="vh" id="inImg" type="file" accept="image/*" multiple><label class="btn" for="inImg">Choose photos</label>
+        </div>
+        <div class="frames" id="frames" aria-label="Frames that will be read"></div>
+        <div class="row"><button class="btn solid" id="camBtn" type="button">Live camera</button><button class="btn" id="liveBtn" type="button" hidden>Start live translation</button></div>
+        <p class="tip">Live camera reads your signing as you go and updates the captions every few seconds. If the camera is blocked, allow it in your browser settings, or record a clip instead. Keep both hands and your face in frame, with good light.</p>
+      </div>
+      <div class="right">
+        <div class="eyebrow">Languages</div>
+        <div class="field"><label for="signLang">Sign language</label><select id="signLang"></select></div>
+        <div class="field">
+          <label for="target">Translate into</label>
+          <input id="target" type="text" role="combobox" aria-expanded="false" aria-controls="langList" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Search 500+ languages, or type any" value="English">
+          <ul class="list" id="langList" role="listbox" aria-label="Languages" hidden></ul>
+        </div>
+        <div class="row">
+          <button class="btn solid" id="run" type="button">Translate</button>
+          <button class="btn" id="stop" type="button" hidden>Stop</button>
+          <button class="link" id="again" type="button" hidden>Read the clip again</button>
+        </div>
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+        <div class="eyebrow">Translation</div>
+        <div class="result ex" id="example">
+          <div class="meta mute">Example, not from your clip</div>
+          <p class="big" lang="es">¿Cómo te llamas?</p>
+          <h3>As signed (English)</h3>
+          <p>What is your name?</p>
+          <div class="chips" aria-label="Glosses"><span>YOUR</span><span>NAME</span><span>WHAT</span></div>
+        </div>
+        <div class="result" id="out" hidden>
+          <div class="meta"><span class="cpill" id="conf"></span><span class="mute" id="sl"></span></div>
+          <p class="big" id="tr" dir="auto"></p>
+          <p class="rom mute" id="rom" dir="auto" hidden></p>
+          <div class="row tools">
+            <button class="btn" id="speak" type="button">Speak</button>
+            <button class="btn" id="copy" type="button">Copy</button>
+            <button class="btn" id="full" type="button">Show on screen</button>
+          </div>
+          <h3>As signed (English)</h3>
+          <p id="meaning"></p>
+          <div class="chips" id="gl" aria-label="Glosses"></div>
+          <p class="note" id="note" hidden></p>
+        </div>
+      </div>
+    </div>
+    <details class="acc" id="acc">
+      <summary>How accurate is this?</summary>
+      <p>The translator reads still frames taken from your clip, so short, clear signs, fingerspelling and common phrases work best. Fast continuous signing, regional variants and facial grammar can be missed, and a word it is unsure of is marked [?]. Treat the result as a draft, and do not rely on it for medical, legal or emergency conversations.</p>
+      <p>Live translation looks at the last few seconds of camera frames and only sends them when your hands are moving, so captions trail your signing by a few seconds. Every reading is sent to the translation service set up on the server. You can also translate a recorded clip or photos.</p>
+    </details>
+  </section>
+</div>
+
+<div class="screen" id="screen" role="dialog" aria-modal="true" aria-label="Translation on screen" hidden>
+  <button class="xbtn" id="screenClose" type="button" aria-label="Close full-screen captions"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <p class="tr" id="screenTr" dir="auto"></p>
+  <p class="en" id="screenEn"></p>
+</div>
+
+<div class="loader" id="loader"><span></span></div>
+<script src="app.js"></script>
+</body>
+</html>

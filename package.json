@@ -1,0 +1,14 @@
+{
+  "name": "handbloom",
+  "version": "1.0.0",
+  "description": "Translate sign language into text and speech in any language, live or from a clip.",
+  "private": true,
+  "license": "MIT",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
