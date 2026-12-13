@@ -59,6 +59,10 @@ Everything is optional. Set values in a `.env` file (copy `.env.example`) or as 
 
 ## Deploying
 
+### Netlify
+
+The repo includes `netlify.toml`, which publishes `public/` and serves `/api/translate` from the Netlify Function in `netlify/functions/translate.mjs`. No environment variables are needed: Netlify AI Gateway provides Anthropic credentials to the function automatically, so the app uses the more accurate Anthropic models (`MODEL_ACCURATE` / `MODEL_LIVE`). Netlify sites are served over `https://`, so the camera works.
+
 ### Vercel
 
 1. Push this repo to GitHub.
@@ -80,6 +84,8 @@ public/
   index.html    page markup
   styles.css    all styling
   app.js        valley animation, language list, camera, live loop, UI
+netlify/functions/translate.mjs   Netlify Function for /api/translate
+netlify.toml       Netlify settings (publish folder, headers)
 api/translate.js   Vercel serverless function for /api/translate
 lib/translate.js   shared translation logic and providers
 server.js          local server: static files and /api/translate
